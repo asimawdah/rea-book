@@ -23,13 +23,35 @@ REA Book distinguishes between:
 
 The application should never silently generate a substitute copy of a copyrighted book.
 
-## Planned architecture
+## Current stack (v0.1)
+
+The first milestone is a **Python CLI + MCP server** that implements the full workspace pipeline on disk. A separate web/API monorepo layout is still planned, but not required to use the product today.
+
+| Layer | Role |
+| --- | --- |
+| `rea_book/` | Extractors, structure analysis, design presets, rights model, exporters (HTML/MD/DOCX/EPUB), audit |
+| `rea-book` CLI | `analyze`, `outline`, `review`, `redesign`, `rights`, `study`, `export`, `audit`, `doctor`, `mcp` |
+| MCP (`rea-book mcp`) | Same pipeline as tools for agents (stdio) |
+
+### Quick start
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+uv pip install -e ".[dev]"   # or: pip install -e ".[dev]"
+
+rea-book doctor
+rea-book analyze path/to/book.pdf --workspace ./mybook-workspace
+rea-book outline ./mybook-workspace
+rea-book rights ./mybook-workspace --authorized --note "I own this copy"
+rea-book export ./mybook-workspace --format all
+rea-book audit ./mybook-workspace
+```
+
+Run tests: `pytest`
+
+### Planned architecture (next)
 
 - `apps/web`: Next.js + TypeScript user interface.
-- `apps/api`: FastAPI service for ingestion, extraction, analysis, and export.
+- `apps/api`: FastAPI service wrapping the same workspace pipeline with job-friendly boundaries.
 - `packages/shared`: shared API contracts and types.
 - `docs`: architecture and product documentation.
-
-## Development status
-
-The repository is being initialized. The first implementation milestone is the end-to-end foundation: upload, inspect, structure, and export, with background-job-friendly API boundaries.

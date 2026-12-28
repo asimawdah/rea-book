@@ -1,0 +1,831 @@
+"""Semantic HTML exporter with embedded print-ready CSS."""
+
+from __future__ import annotations
+
+import html
+import re
+import shutil
+from pathlib import Path
+from typing import Any
+
+from ..i18n import STUDY_KINDS
+from ..utils import ensure_dir, slugify
+from . import ExportContext, iter_segments
+
+_SAFE_URL_RE = re.compile(r"^(https?:|mailto:|tel:|#|/|\./|\.\./|[A-Za-z0-9_\-./]+$)", re.IGNORECASE)
+
+
+def esc(text: Any) -> str:
+    return html.escape(str(text if text is not None else ""), quote=True)
+
+
+def safe_url(url: str | None) -> str:
+    raw = str(url or "").strip()
+    if not raw or not _SAFE_URL_RE.match(raw):
+        return "#"
+    # Block javascript:/data: URLs.
+    low = raw.lower().replace(" ", "")
+    if low.startswith("javascript:") or low.startswith("data:text/html") or low.startswith("vbscript:"):
+        return "#"
+    return raw
+
+
+def _css_str(value: Any) -> str:
+    return str(value or "").replace("\\", "\\\\").replace('"', '\\"')
+
+
+def _pt(value: Any, default: float = 11.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _num(value: Any, default: float = 1.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _font_stack(value: Any) -> str:
+    return str(value or "serif")
+
+
+def build_css(theme: dict[str, Any]) -> str:
+    typo = theme.get("typography") or {}
+    color = theme.get("color") or {}
+    page = theme.get("page") or {}
+    comp = theme.get("components") or {}
+    options = theme.get("options") or {}
+    rtl = theme.get("direction") == "rtl"
+    body_pt = _pt(typo.get("body_size_pt"), 11.0)
+    leading = _num(typo.get("body_leading"), 1.55)
+    body_align = typo.get("body_align") or "justify"
+    if not options.get("justify_body", True) and body_align == "justify":
+        body_align = "start"
+    scales = typo.get("heading_scale") or {}
+    h1 = _num(scales.get("h1"), 2.0)
+    h2 = _num(scales.get("h2"), 1.5)
+    h3 = _num(scales.get("h3"), 1.2)
+    h4 = _num(scales.get("h4"), 1.02)
+    indent = _num(typo.get("paragraph_indent_em"), 0.0)
+    pspace = _num(typo.get("paragraph_spacing_em"), 0.5)
+    width_mm = _num(page.get("width_mm"), 152.4)
+    height_mm = _num(page.get("height_mm"), 228.6)
+    mt = _num(page.get("margin_top_mm"), 20)
+    mb = _num(page.get("margin_bottom_mm"), 22)
+    mi = _num(page.get("margin_inner_mm"), 18)
+    mo = _num(page.get("margin_outer_mm"), 16)
+    # Mirrored print margins depend on the binding side.
+    if rtl:
+        page_left = f"@page :left {{ margin-top: {mt}mm; margin-bottom: {mb}mm; margin-left: {mi}mm; margin-right: {mo}mm; }}\n@page :right {{ margin-top: {mt}mm; margin-bottom: {mb}mm; margin-left: {mo}mm; margin-right: {mi}mm; }}"
+    else:
+        page_left = f"@page :left {{ margin-top: {mt}mm; margin-bottom: {mb}mm; margin-left: {mo}mm; margin-right: {mi}mm; }}\n@page :right {{ margin-top: {mt}mm; margin-bottom: {mb}mm; margin-left: {mi}mm; margin-right: {mo}mm; }}"
+    title_size = _pt(typo.get("title_size_pt"), 30.0)
+    subtitle_size = _pt(typo.get("subtitle_size_pt"), 13.0)
+    kicker_size = _pt(typo.get("kicker_size_pt"), 8.5)
+    caption_scale = _num(typo.get("caption_size_em"), 0.82)
+    quote_scale = _num(typo.get("quote_size_em"), 1.0)
+    footnote_scale = _num(typo.get("footnote_size_em"), 0.78)
+    ornament = esc(typo.get("ornament_text") or "")
+    heading_case = str(comp.get("heading_case") or "none")
+    if heading_case == "uppercase":
+        heading_case_css = "uppercase"
+    elif heading_case == "small-caps":
+        heading_case_css = "small-caps"
+    else:
+        heading_case_css = "none"
+    cover_style = str(comp.get("cover_style") or "typographic")
+    cover_bg = comp.get("cover_bg") or color.get("ink") or "#111111"
+    cover_fg = comp.get("cover_fg") or color.get("paper") or "#ffffff"
+    cover_accent = comp.get("cover_accent") or color.get("accent") or cover_fg
+    chapter_break = bool(comp.get("chapter_break_before", True)) and bool(options.get("chapter_breaks", True))
+    rule_style = str(comp.get("chapter_rule_style") or "line")
+    figure_max_h = _num(comp.get("figure_max_height_pct"), 70)
+    quote_transform = "uppercase" if typo.get("quote_style") == "uppercase" else ("capitalize" if typo.get("quote_style") == "capitalize" else "none")
+    quote_italic = "italic" if typo.get("quote_style", "italic") == "italic" else "normal"
+    image_align = str(comp.get("figure_align") or "center")
+    margin_auto = "margin-inline: auto;" if image_align == "center" else ""
+    drop_cap_css = ""
+    if typo.get("drop_cap"):
+        lines = int(typo.get("drop_cap_lines") or 3)
+        drop_cap_css = f"""
+.chapter > p:first-of-type::first-letter {{
+  float: inline-start;
+  font-family: {_font_stack(typo.get("heading_font"))};
+  font-size: {2.8 * lines}em;
+  line-height: 0.82;
+  padding-inline-end: 0.08em;
+  color: {color.get('accent', '#333')};
+  font-weight: 700;
+}}"""
+    return f"""/* Generated by REA Book — editable theme CSS */
+:root {{
+  --ink: {color.get('ink', '#1a1a1a')};
+  --muted: {color.get('muted', '#555555')};
+  --accent: {color.get('accent', '#8c5a2b')};
+  --accent-soft: {color.get('accent_soft', '#f2e9dd')};
+  --paper: {color.get('paper', '#ffffff')};
+  --surface: {color.get('surface', '#f6f3ee')};
+  --rule: {color.get('rule', '#d8d2c8')};
+  --link: {color.get('link', '#7a4a1f')};
+  --table-header-text: {color.get('table_header_text', color.get('ink', '#1a1a1a'))};
+  --table-header-bg: {color.get('table_header_bg', '#efeae1')};
+  --body-font: {_font_stack(typo.get('body_font'))};
+  --heading-font: {_font_stack(typo.get('heading_font'))};
+  --ui-font: {_font_stack(typo.get('ui_font') or typo.get('heading_font'))};
+  --mono-font: {_font_stack(typo.get('mono_font'))};
+  --title-font: {_font_stack(typo.get('title_font') or typo.get('heading_font'))};
+  --body-size: {body_pt}pt;
+  --leading: {leading};
+  --body-align: {body_align};
+  --page-width: {width_mm}mm;
+}}
+
+* {{ box-sizing: border-box; }}
+html {{ background: var(--surface); }}
+body {{
+  margin: 0;
+  color: var(--ink);
+  background: var(--surface);
+  font-family: var(--body-font);
+  font-size: var(--body-size);
+  line-height: var(--leading);
+  font-weight: {int(typo.get('body_weight') or 400)};
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}}
+.book {{
+  max-width: calc(var(--page-width) + 48px);
+  margin: 0 auto;
+  background: var(--paper);
+  color: {typo.get('body_color') or 'var(--ink)'};
+  padding: 0 clamp(20px, 6vw, 56px) clamp(40px, 8vw, 72px);
+  box-shadow: 0 0 0 1px var(--rule);
+}}
+.book > main {{ padding-top: 2rem; }}
+
+/* ---------- cover ---------- */
+.cover {{
+  margin: 0 calc(-1 * clamp(20px, 6vw, 56px)) clamp(28px, 6vw, 56px);
+  padding: clamp(44px, 10vw, 96px) clamp(24px, 7vw, 64px) clamp(36px, 8vw, 72px);
+  background: {cover_bg};
+  color: {cover_fg};
+  min-height: 62vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.9rem;
+  break-after: page;
+  page-break-after: always;
+  text-align: start;
+}}
+.cover-rule {{
+  width: 56px;
+  height: 3px;
+  background: {cover_accent};
+  margin-bottom: 0.6rem;
+}}
+.cover .book-title {{
+  font-family: var(--title-font);
+  font-size: {title_size}pt;
+  line-height: 1.12;
+  font-weight: {int(typo.get('title_weight') or 800)};
+  color: {cover_fg};
+  margin: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}}
+.cover .book-subtitle {{
+  font-family: var(--heading-font);
+  font-size: {subtitle_size}pt;
+  color: {cover_fg};
+  opacity: 0.86;
+  margin: 0;
+  font-weight: 400;
+}}
+.cover .book-byline {{
+  font-family: var(--ui-font);
+  font-size: {kicker_size + 1}pt;
+  letter-spacing: 0.08em;
+  color: {cover_fg};
+  margin-top: 1.4rem;
+}}
+.cover .cover-imprint {{
+  font-family: var(--ui-font);
+  font-size: {kicker_size}pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: {cover_fg};
+  opacity: 0.75;
+  margin-top: 0.3rem;
+}}
+.cover-style-frame {{
+  border: 1px solid {cover_accent};
+  padding: clamp(28px, 6vw, 56px);
+  outline: 1px solid {cover_accent};
+  outline-offset: -8px;
+}}
+
+/* ---------- title block (no cover) ---------- */
+.book-header {{
+  padding: 2.2rem 0 1.2rem;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 1.6rem;
+}}
+.book-header .book-title {{
+  font-family: var(--title-font);
+  font-size: {title_size}pt;
+  line-height: 1.15;
+  font-weight: {int(typo.get('title_weight') or 800)};
+  color: {typo.get('title_color') or 'var(--ink)'};
+  margin: 0 0 0.5rem;
+}}
+.book-header .book-subtitle {{ color: {typo.get('subtitle_color') or 'var(--muted)'}; margin: 0 0 0.6rem; font-size: {subtitle_size}pt; }}
+.book-header .book-byline {{ font-family: var(--ui-font); color: var(--muted); margin: 0; }}
+
+/* ---------- toc ---------- */
+.toc {{
+  margin: 0 0 2.4rem;
+  padding: 1.2rem 0 1.5rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  break-after: page;
+  page-break-after: always;
+}}
+.toc h2 {{
+  font-family: var(--heading-font);
+  font-size: calc(var(--body-size) * {h2});
+  margin: 0 0 0.8rem;
+  color: var(--ink);
+}}
+.toc ol {{ list-style: none; margin: 0; padding: 0; }}
+.toc li {{ margin: 0.35rem 0; break-inside: avoid; }}
+.toc a {{
+  color: var(--ink);
+  text-decoration: none;
+  font-family: var(--ui-font);
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  justify-content: space-between;
+}}
+.toc a:hover {{ color: var(--link); text-decoration: underline; }}
+.toc .toc-index {{ color: var(--muted); font-variant-numeric: tabular-nums; }}
+.toc .toc-sub {{ margin-inline-start: 1.2rem; font-size: 0.92em; color: var(--muted); }}
+
+/* ---------- headings ---------- */
+h1, h2, h3, h4, h5, h6 {{
+  font-family: var(--heading-font);
+  color: {typo.get('heading_color') or 'var(--ink)'};
+  font-weight: {int(typo.get('heading_weight') or 700)};
+  line-height: 1.22;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-transform: {heading_case_css};
+  letter-spacing: {_num(typo.get('heading_letter_spacing_em'), 0.0)}em;
+  margin: {_num(typo.get('heading_space_before_em'), 1.4)}em 0 {_num(typo.get('heading_space_after_em'), 0.55)}em;
+}}
+h2 {{ font-size: calc(var(--body-size) * {h1}); }}
+h3 {{ font-size: calc(var(--body-size) * {h2}); }}
+h4 {{ font-size: calc(var(--body-size) * {h3}); }}
+h5 {{ font-size: calc(var(--body-size) * {h4}); }}
+h6 {{ font-size: var(--body-size); }}
+
+/* ---------- chapters ---------- */
+.chapter {{ margin-top: 3rem; }}
+.chapter.has-rule {{ border-top: 2px solid var(--accent); padding-top: 1.4rem; }}
+.chapter-rule-ornament {{
+  text-align: center;
+  color: {typo.get('ornament_color') or 'var(--accent)'};
+  font-size: 1.3em;
+  margin: 0.4rem 0 1.6rem;
+  letter-spacing: 0.4em;
+}}
+.chapter-kicker {{
+  font-family: var(--ui-font);
+  font-size: {kicker_size}pt;
+  letter-spacing: {_num(typo.get('kicker_letter_spacing_em'), 0.12)}em;
+  text-transform: uppercase;
+  color: {typo.get('kicker_color') or 'var(--accent)'};
+  margin: 0 0 0.4rem;
+  font-weight: 600;
+}}
+.chapter > h2:first-child {{ margin-top: 0.2rem; }}
+
+/* ---------- body text ---------- */
+p {{
+  margin: 0 0 {pspace}em;
+  text-align: var(--body-align);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}}
+p + p {{ text-indent: {indent}em; }}
+.chapter p {{ orphans: 2; widows: 2; }}
+a {{ color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }}
+strong, b {{ font-weight: 700; }}
+em, i {{ font-style: italic; }}
+code, pre, kbd, samp {{ font-family: var(--mono-font); font-size: 0.9em; }}
+code {{
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.05em 0.28em;
+  overflow-wrap: anywhere;
+}}
+pre {{
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  line-height: 1.45;
+  margin: 0 0 {pspace}em;
+  break-inside: avoid;
+}}
+pre code {{ background: none; border: none; padding: 0; font-size: 0.86em; }}
+ul, ol {{ margin: 0 0 {pspace}em; padding-inline-start: 1.6em; }}
+li {{ margin: 0.25em 0; text-align: start; }}
+
+blockquote {{
+  margin: 1.2em 0;
+  padding: 0.1em 1.1em;
+  border-inline-start: 3px solid {typo.get('quote_border_color') or 'var(--accent)'};
+  color: {typo.get('quote_color') or 'var(--muted)'};
+  font-style: {quote_italic};
+  font-size: calc(var(--body-size) * {quote_scale});
+  text-transform: {quote_transform};
+  break-inside: avoid;
+}}
+blockquote p {{ text-align: start; text-indent: 0; margin-bottom: 0.5em; }}
+blockquote p:last-child {{ margin-bottom: 0; }}
+.epigraph {{ font-style: italic; border-inline-start: none; border-inline-end: 3px solid var(--rule); padding-inline-end: 1.1em; }}
+
+hr {{ border: 0; border-top: 1px solid var(--rule); margin: 2rem auto; width: 40%; }}
+
+.caption, figcaption {{
+  font-size: calc(var(--body-size) * {caption_scale});
+  color: {typo.get('caption_color') or 'var(--muted)'};
+  text-align: center;
+  font-style: {quote_italic if typo.get('caption_style') == 'italic' else 'normal'};
+  margin: 0.5rem 0 1.4rem;
+}}
+figure {{ margin: 1.6rem 0; text-align: center; break-inside: avoid; }}
+figure img {{
+  max-width: 100%;
+  height: auto;
+  max-height: {figure_max_h}vh;
+  {margin_auto}
+  border-radius: 2px;
+}}
+figcaption {{ margin-top: 0.55rem; margin-bottom: 0; }}
+
+/* ---------- tables ---------- */
+.table-wrap {{ margin: 1.4rem 0; overflow-x: auto; break-inside: avoid; }}
+table {{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92em;
+  line-height: 1.42;
+}}
+th, td {{
+  border: 1px solid var(--rule);
+  padding: 0.45em 0.6em;
+  text-align: start;
+  vertical-align: top;
+}}
+th {{
+  background: var(--table-header-bg);
+  color: var(--table-header-text);
+  font-family: var(--ui-font);
+  font-weight: 600;
+}}
+tbody tr:nth-child(even) {{ background: color-mix(in srgb, var(--surface) 45%, transparent); }}
+
+/* ---------- footnotes ---------- */
+.footnote {{
+  margin: 1.2rem 0 0.4rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--rule);
+  font-size: calc(var(--body-size) * {footnote_scale});
+  color: {typo.get('footnote_color') or 'var(--muted)'};
+  line-height: 1.45;
+}}
+.footnote p {{ text-align: start; margin: 0; text-indent: 0; }}
+sup.note-ref a {{ text-decoration: none; padding: 0 0.1em; }}
+.footnotes-section {{ margin-top: 2rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); }}
+.footnotes-section h3 {{ font-size: calc(var(--body-size) * {h4}); color: var(--muted); }}
+
+/* ---------- study notes ---------- */
+.study-note {{
+  margin: 1.5rem 0;
+  padding: 1rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 3px;
+  break-inside: avoid;
+}}
+.study-note-title {{
+  font-family: var(--ui-font);
+  font-size: {caption_scale}em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 0.45rem;
+  text-align: start;
+}}
+.study-note p {{ text-indent: 0; text-align: start; margin-bottom: 0.45em; }}
+.study-note ul, .study-note ol {{ margin-bottom: 0; }}
+.study-note li {{ text-align: start; }}
+
+/* ---------- misc ---------- */
+.sr-only {{
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}}
+{drop_cap_css}
+
+/* ---------- print ---------- */
+@page {{
+  size: {width_mm}mm {height_mm}mm;
+  margin: {mt}mm {mo}mm {mb}mm {mi}mm;
+}}
+{page_left}
+@media print {{
+  html, body {{ background: #ffffff; }}
+  .book {{ box-shadow: none; max-width: none; padding: 0; margin: 0; }}
+  .cover {{ margin: 0; min-height: auto; }}
+  .toc a {{ color: var(--ink); }}
+  a {{ color: inherit; text-decoration: none; }}
+  .no-print {{ display: none !important; }}
+  {"section.chapter { break-before: page; page-break-before: always; }" if chapter_break else ""}
+  .chapter:first-of-type {{ break-before: auto; page-break-before: auto; }}
+}}
+"""
+
+
+# ---------------------------------------------------------------------------
+# inline + block rendering
+# ---------------------------------------------------------------------------
+
+
+def render_runs_html(runs: list[dict[str, Any]] | None, fallback: str = "") -> str:
+    if not runs:
+        return esc(fallback).replace("\n", "<br>\n")
+    parts: list[str] = []
+    for run in runs:
+        text = str(run.get("text") or "")
+        if not text:
+            continue
+        inner = esc(text).replace("\n", "<br>\n")
+        if run.get("code"):
+            inner = f"<code>{inner}</code>"
+        if run.get("bold"):
+            inner = f"<strong>{inner}</strong>"
+        if run.get("italic"):
+            inner = f"<em>{inner}</em>"
+        if run.get("underline"):
+            inner = f"<u>{inner}</u>"
+        if run.get("strike"):
+            inner = f"<s>{inner}</s>"
+        if run.get("sub"):
+            inner = f"<sub>{inner}</sub>"
+        if run.get("sup"):
+            inner = f"<sup>{inner}</sup>"
+        if run.get("link"):
+            inner = f'<a href="{esc(safe_url(run["link"]))}">{inner}</a>'
+        note_ref = run.get("note_ref")
+        if note_ref:
+            nid = re.sub(r"[^A-Za-z0-9_-]+", "-", str(note_ref)).strip("-") or "note"
+            inner = (
+                f'<sup class="note-ref" role="doc-noteref">'
+                f'<a href="#fn-{nid}" id="ref-{nid}">{inner}</a></sup>'
+            )
+        parts.append(inner)
+    return "".join(parts)
+
+
+def block_inline(block: dict[str, Any]) -> str:
+    return render_runs_html(block.get("runs"), str(block.get("text") or ""))
+
+
+def _shift_level(block: dict[str, Any], ctx: ExportContext) -> int:
+    base = ctx.base_level
+    lvl = int(block.get("level") or base)
+    # Book title (h1) is the cover; chapters start at h2.
+    shifted = 2 + max(0, lvl - base)
+    return max(2, min(6, shifted))
+
+
+def _study_note_html(block: dict[str, Any], ctx: ExportContext) -> str:
+    meta = block.get("meta") or {}
+    kind = str(meta.get("kind") or "summary")
+    kind_label = ctx.study_kind_label(kind)
+    title = f'{ctx.labels.get("study_note", "Study note")} · {kind_label}'
+    raw = str(block.get("text") or "")
+    lines = [ln.strip().lstrip("-•* ").strip() for ln in raw.splitlines() if ln.strip()]
+    if kind in ("key_points", "questions", "concepts"):
+        tag = "ol" if kind == "questions" else "ul"
+        items = "".join(f"<li>{esc(ln)}</li>" for ln in (lines or ([raw] if raw else [])))
+        body = f"<{tag}>{items}</{tag}>"
+    else:
+        body = "".join(f"<p>{esc(p)}</p>" for p in re.split(r"\n+", raw) if p.strip()) or f"<p>{esc(raw)}</p>"
+    return (
+        f'<aside class="study-note study-note-{esc(kind)}" data-kind="{esc(kind)}" '
+        f'aria-label="{esc(title)}">'
+        f'<p class="study-note-title">{esc(title)}</p>{body}</aside>'
+    )
+
+
+def _table_html(block: dict[str, Any], ctx: ExportContext) -> str:
+    meta = block.get("meta") or {}
+    rows: list[list[Any]] = meta.get("rows") or []
+    if not rows:
+        return ""
+    header_rows = max(1, min(len(rows), int(meta.get("header_rows") or 1)))
+    caption = str(meta.get("caption") or "").strip()
+    head_html = ""
+    if header_rows:
+        head_rows = rows[:header_rows]
+        body_rows = rows[header_rows:]
+        head_html = (
+            "<thead>"
+            + "".join(
+                "<tr>" + "".join(f'<th scope="col">{esc(c)}</th>' for c in row) + "</tr>"
+                for row in head_rows
+            )
+            + "</thead>"
+        )
+    else:
+        body_rows = rows
+    body_html = (
+        "<tbody>"
+        + "".join(
+            "<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>" for row in body_rows
+        )
+        + "</tbody>"
+    )
+    cap = f"<figcaption>{esc(caption)}</figcaption>" if caption else ""
+    return f'<figure class="table-wrap">{cap}<table>{head_html}{body_html}</table></figure>'
+
+
+def _image_html(block: dict[str, Any], ctx: ExportContext) -> str:
+    meta = block.get("meta") or {}
+    aid = str(meta.get("asset_id") or "")
+    asset = ctx.assets_by_id.get(aid) or {}
+    rel = ctx.asset_rel(aid)
+    alt = str(meta.get("alt") or asset.get("alt") or "")
+    caption = str(meta.get("caption") or asset.get("caption") or "")
+    if not rel:
+        return (
+            f'<figure class="missing-image"><p class="caption">{esc(alt or "Image unavailable")}</p>'
+            f"{f'<figcaption>{esc(caption)}</figcaption>' if caption and caption != alt else ''}</figure>"
+        )
+    src = f"assets/{Path(rel).name}"
+    cap = f"<figcaption>{esc(caption)}</figcaption>" if caption else ""
+    return (
+        f'<figure id="{esc(block.get("id") or "")}">'
+        f'<img src="{esc(src)}" alt="{esc(alt)}" loading="lazy" decoding="async">{cap}</figure>'
+    )
+
+
+def render_block(block: dict[str, Any], ctx: ExportContext) -> str:
+    btype = block.get("type", "paragraph")
+    meta = block.get("meta") or {}
+    inline = block_inline(block)
+    bid = esc(block.get("id") or "")
+    if btype == "heading":
+        level = _shift_level(block, ctx)
+        return f'<h{level} id="{bid}">{inline}</h{level}>'
+    if btype == "title":
+        return f'<p class="block-title"><strong>{inline}</strong></p>'
+    if btype == "paragraph":
+        return f"<p>{inline}</p>"
+    if btype == "quote":
+        return f"<blockquote><p>{inline}</p></blockquote>"
+    if btype == "epigraph":
+        return f'<blockquote class="epigraph"><p>{inline}</p></blockquote>'
+    if btype == "caption":
+        return f'<p class="caption">{inline}</p>'
+    if btype == "footnote":
+        note_id = meta.get("note_id")
+        if note_id:
+            nid = re.sub(r"[^A-Za-z0-9_-]+", "-", str(note_id)).strip("-")
+            return (
+                f'<aside class="footnote" id="fn-{esc(nid)}" role="doc-footnote">'
+                f"<p>{inline}</p></aside>"
+            )
+        return f'<aside class="footnote" role="doc-footnote"><p>{inline}</p></aside>'
+    if btype == "code":
+        lang = str(meta.get("language") or "")
+        cls = f' class="language-{esc(lang)}"' if lang else ""
+        return f"<pre><code{cls}>{esc(block.get('text') or '')}</code></pre>"
+    if btype == "divider":
+        return "<hr>"
+    if btype == "table":
+        return _table_html(block, ctx)
+    if btype == "image":
+        return _image_html(block, ctx)
+    if btype == "study_note":
+        return _study_note_html(block, ctx)
+    return f"<p>{inline}</p>"
+
+
+def render_blocks_html(blocks: list[dict[str, Any]], ctx: ExportContext) -> str:
+    out: list[str] = []
+    list_buf: list[dict[str, Any]] = []
+    list_ordered: bool | None = None
+
+    def flush_list() -> None:
+        nonlocal list_buf, list_ordered
+        if not list_buf:
+            return
+        tag = "ol" if list_ordered else "ul"
+        items = "".join(f'<li id="{esc(b.get("id") or "")}">{block_inline(b)}</li>' for b in list_buf)
+        out.append(f"<{tag}>{items}</{tag}>")
+        list_buf = []
+        list_ordered = None
+
+    for block in blocks:
+        if block.get("type") == "list_item":
+            ordered = bool((block.get("meta") or {}).get("ordered"))
+            if list_buf and list_ordered != ordered:
+                flush_list()
+            list_ordered = ordered
+            list_buf.append(block)
+            continue
+        flush_list()
+        rendered = render_block(block, ctx)
+        if rendered.strip():
+            out.append(rendered)
+    flush_list()
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------------------
+# document assembly
+# ---------------------------------------------------------------------------
+
+
+def render_html_document(ctx: ExportContext) -> str:
+    meta = ctx.metadata
+    direction = ctx.direction
+    lang = ctx.language or "en"
+    rtl = direction == "rtl"
+    comp = ctx.theme.get("components") or {}
+    options = ctx.options
+    title = ctx.book_title
+    subtitle = str(meta.get("subtitle") or "")
+    author = str(meta.get("author") or "")
+    publisher = str(meta.get("publisher") or "")
+    year = str(meta.get("year") or "")
+    css = build_css(ctx.theme)
+    cover_style = str(comp.get("cover_style") or "typographic")
+    show_cover = bool(options.get("cover", True))
+    show_toc = bool(options.get("toc", True))
+
+    body_parts: list[str] = []
+    if show_cover:
+        cover_class = "cover" + (" cover-style-frame" if cover_style == "framed" else "")
+        cover_bits = ['<div class="cover-rule" aria-hidden="true"></div>']
+        cover_bits.append(f'<h1 class="book-title">{esc(title)}</h1>')
+        if subtitle:
+            cover_bits.append(f'<p class="book-subtitle">{esc(subtitle)}</p>')
+        byline_bits = [x for x in (author, str(meta.get("edition") or "")) if x]
+        if byline_bits:
+            cover_bits.append(f'<p class="book-byline">{esc(" · ".join(byline_bits))}</p>')
+        imprint = " · ".join(x for x in (publisher, year) if x)
+        if imprint:
+            cover_bits.append(f'<p class="cover-imprint">{esc(imprint)}</p>')
+        body_parts.append(f'<header class="{cover_class}">' + "\n".join(cover_bits) + "</header>")
+    else:
+        header_bits = [f'<h1 class="book-title">{esc(title)}</h1>']
+        if subtitle:
+            header_bits.append(f'<p class="book-subtitle">{esc(subtitle)}</p>')
+        if author:
+            header_bits.append(f'<p class="book-byline">{esc(author)}</p>')
+        body_parts.append('<header class="book-header">' + "\n".join(header_bits) + "</header>")
+
+    chapters = ctx.structure.get("chapters") or []
+    if show_toc and chapters:
+        toc_items: list[str] = []
+        for ch in chapters:
+            title_html = esc(ch["title"])
+            sub_items = ""
+            if ch.get("sections"):
+                subs = "".join(
+                    f'<li class="toc-sub"><a href="#{esc(sec["block_id"])}">{esc(sec["title"])}</a></li>'
+                    for sec in ch["sections"]
+                )
+                sub_items = f'<ol class="toc-sections">{subs}</ol>'
+            toc_items.append(
+                f'<li><a href="#{esc(ch["block_id"])}"><span>{title_html}</span>'
+                f'<span class="toc-index">{ch["index"]}</span></a>{sub_items}</li>'
+            )
+        body_parts.append(
+            f'<nav class="toc" aria-label="{esc(ctx.labels.get("contents", "Contents"))}">'
+            f'<h2>{esc(ctx.labels.get("contents", "Contents"))}</h2>'
+            f'<ol>{"".join(toc_items)}</ol></nav>'
+        )
+
+    main_parts: list[str] = []
+    segments = iter_segments(ctx)
+    chapter_number = 0
+    for seg in segments:
+        blocks = ctx.blocks[seg["start"] : seg["end"] + 1]
+        if not blocks:
+            continue
+        if seg["kind"] in ("front", "book"):
+            if seg["kind"] == "front":
+                main_parts.append(
+                    '<section class="front-matter" aria-label="Front matter">\n'
+                    + render_blocks_html(blocks, ctx)
+                    + "\n</section>"
+                )
+            else:
+                main_parts.append(render_blocks_html(blocks, ctx))
+            continue
+        chapter_number += 1
+        ch = seg["chapter"] or {}
+        classes = ["chapter"]
+        if comp.get("chapter_rule") and comp.get("chapter_rule_style", "line") == "line":
+            classes.append("has-rule")
+        kicker = ""
+        if comp.get("chapter_kicker_label") and chapter_number == 1 or (
+            comp.get("chapter_kicker_label") and chapter_number > 1
+        ):
+            kicker = (
+                f'<p class="chapter-kicker">{esc(ctx.labels.get("chapter", "Chapter"))} '
+                f"{chapter_number}</p>"
+            )
+        ornament = ""
+        if comp.get("chapter_rule") and comp.get("chapter_rule_style") == "ornament":
+            ornament_text = str((ctx.theme.get("typography") or {}).get("ornament_text") or "❖")
+            ornament = f'<p class="chapter-rule-ornament" aria-hidden="true">{esc(ornament_text)}</p>'
+        main_parts.append(
+            f'<section class="{" ".join(classes)}" id="{esc(ch.get("id") or f"chapter-{chapter_number}")}" '
+            f'data-chapter="{chapter_number}">\n{kicker}{ornament}\n'
+            + render_blocks_html(blocks, ctx)
+            + "\n</section>"
+        )
+
+    body_parts.append("<main>\n" + "\n".join(main_parts) + "\n</main>")
+    meta_tags = [
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        f'<meta name="generator" content="REA Book">',
+        f'<meta name="mode" content="{esc(ctx.mode)}">',
+        f'<meta name="preset" content="{esc(ctx.theme.get("preset") or "")}">',
+    ]
+    if author:
+        meta_tags.append(f'<meta name="author" content="{esc(author)}">')
+    if str(meta.get("description") or "").strip():
+        meta_tags.append(f'<meta name="description" content="{esc(meta["description"])}">')
+    dir_attr = ' dir="rtl"' if rtl else ' dir="ltr"'
+    return (
+        "<!DOCTYPE html>\n"
+        f'<html lang="{esc(lang)}"{dir_attr}>\n'
+        "<head>\n"
+        + "\n".join(meta_tags)
+        + f"\n<title>{esc(title)}</title>\n"
+        + "<style>\n"
+        + css
+        + "</style>\n</head>\n"
+        + f'<body class="mode-{esc(ctx.mode)}">\n'
+        + '<div class="book">\n'
+        + "\n".join(body_parts)
+        + "\n</div>\n</body>\n</html>\n"
+    )
+
+
+def export_html(ctx: ExportContext) -> dict[str, Any]:
+    out_dir = ctx.output_dir
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    ensure_dir(out_dir)
+    files: list[str] = []
+    html_doc = render_html_document(ctx)
+    index_path = out_dir / "index.html"
+    index_path.write_text(html_doc, encoding="utf-8")
+    files.append(str(index_path.relative_to(ctx.workspace)))
+    assets_dir = out_dir / "assets"
+    copied = ctx.copy_assets(assets_dir)
+    for name in copied:
+        files.append(str((assets_dir / name).relative_to(ctx.workspace)))
+    if not copied and assets_dir.exists():
+        try:
+            assets_dir.rmdir()
+        except OSError:
+            pass
+    return {
+        "format": "html",
+        "output": str(index_path.relative_to(ctx.workspace)),
+        "files": files,
+        "warnings": list(ctx.warnings),
+        "bytes": len(html_doc.encode("utf-8")),
+    }

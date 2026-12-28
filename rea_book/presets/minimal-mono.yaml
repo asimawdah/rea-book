@@ -1,0 +1,86 @@
+id: minimal-mono
+label: Minimal Grid
+description: Quiet, modern layout with a single sans family, left-aligned ragged-right text, spacious margins and a restrained cobalt accent.
+direction: ltr
+languages: [en]
+tags: [minimal, modern, design, report, essay, clean]
+best_for: Design books, reports, modern essays and short nonfiction where whitespace and clarity matter most.
+page:
+  width_mm: 146.0
+  height_mm: 216.0
+  margin_top_mm: 22
+  margin_bottom_mm: 24
+  margin_inner_mm: 20
+  margin_outer_mm: 18
+  columns: 1
+typography:
+  direction: ltr
+  language: en
+  body_font: "'IBM Plex Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+  heading_font: "'IBM Plex Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+  ui_font: "'IBM Plex Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+  mono_font: "'IBM Plex Mono', 'JetBrains Mono', Consolas, monospace"
+  body_size_pt: 10.0
+  body_leading: 1.6
+  body_weight: 400
+  body_color: "@ink"
+  body_align: start
+  paragraph_indent_em: 0
+  paragraph_spacing_em: 0.85
+  heading_color: "@ink"
+  heading_weight: 600
+  heading_scale:
+    h1: 1.9
+    h2: 1.35
+    h3: 1.12
+    h4: 1.0
+  heading_space_before_em: 1.8
+  heading_space_after_em: 0.5
+  heading_letter_spacing_em: -0.01
+  title_font: "'IBM Plex Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif"
+  title_size_pt: 26
+  title_weight: 600
+  title_color: "@ink"
+  subtitle_size_pt: 12
+  subtitle_color: "@muted"
+  kicker_size_pt: 8
+  kicker_color: "@accent"
+  kicker_letter_spacing_em: 0.16
+  caption_size_em: 0.8
+  caption_color: "@muted"
+  caption_style: normal
+  quote_size_em: 1.0
+  quote_style: normal
+  quote_color: "@ink"
+  quote_border_color: "@rule"
+  footnote_size_em: 0.76
+  footnote_color: "@muted"
+  drop_cap: false
+  drop_cap_lines: 3
+  ornament_text: "—"
+  ornament_color: "@rule"
+color:
+  ink: "#111827"
+  muted: "#64748b"
+  accent: "#1d4ed8"
+  accent_soft: "#e8eefc"
+  paper: "#ffffff"
+  surface: "#f8fafc"
+  rule: "#e2e8f0"
+  link: "#1d4ed8"
+  table_header_text: "@ink"
+  table_header_bg: "#f1f5f9"
+components:
+  chapter_break_before: true
+  chapter_rule: false
+  chapter_rule_style: none
+  heading_case: none
+  cover_style: typographic
+  cover_bg: "#111827"
+  cover_fg: "#f8fafc"
+  cover_accent: "#3b82f6"
+  figure_align: center
+  figure_max_height_pct: 70
+  chapter_kicker_label: ""
+  toc_title: Contents
+  notes_title: Notes

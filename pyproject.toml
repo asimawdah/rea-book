@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rea-book"
+version = "0.1.0"
+description = "Reverse-engineer books into editable, redesigned editions: structure, typography, assets, rights-aware export, CLI and MCP server for agents."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "pymupdf>=1.24",
+  "python-docx>=1.1",
+  "beautifulsoup4>=4.12",
+  "lxml>=4.9",
+  "Pillow>=10.0",
+  "PyYAML>=6.0",
+  "markdown-it-py>=3.0",
+  "mcp>=1.20",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+ocr = ["rapidocr>=3.4"]
+
+[project.scripts]
+rea-book = "rea_book.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rea_book*"]
+
+[tool.setuptools.package-data]
+rea_book = ["presets/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

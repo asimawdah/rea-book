@@ -1,0 +1,86 @@
+id: study-notes
+label: Study Notes
+description: A4 study-edition layout with a wide outer margin for marginal notes, sans body text, clear headings and blue callout accents.
+direction: ltr
+languages: [en, ar]
+tags: [study, notes, education, a4, workbook, summary]
+best_for: Study editions, summaries, workbooks and course companions where readers annotate and review.
+page:
+  width_mm: 210.0
+  height_mm: 297.0
+  margin_top_mm: 22
+  margin_bottom_mm: 24
+  margin_inner_mm: 20
+  margin_outer_mm: 38
+  columns: 1
+typography:
+  direction: ltr
+  language: en
+  body_font: "'Atkinson Hyperlegible', 'Inter', 'Noto Naskh Arabic', 'Helvetica Neue', Arial, sans-serif"
+  heading_font: "'Inter', 'Noto Kufi Arabic', 'Helvetica Neue', Arial, sans-serif"
+  ui_font: "'Inter', 'Noto Kufi Arabic', 'Helvetica Neue', Arial, sans-serif"
+  mono_font: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace"
+  body_size_pt: 11.0
+  body_leading: 1.6
+  body_weight: 400
+  body_color: "@ink"
+  body_align: start
+  paragraph_indent_em: 0
+  paragraph_spacing_em: 0.65
+  heading_color: "@ink"
+  heading_weight: 700
+  heading_scale:
+    h1: 1.85
+    h2: 1.4
+    h3: 1.15
+    h4: 1.0
+  heading_space_before_em: 1.5
+  heading_space_after_em: 0.5
+  heading_letter_spacing_em: 0.0
+  title_font: "'Inter', 'Helvetica Neue', Arial, sans-serif"
+  title_size_pt: 28
+  title_weight: 800
+  title_color: "@ink"
+  subtitle_size_pt: 13
+  subtitle_color: "@muted"
+  kicker_size_pt: 8.5
+  kicker_color: "@accent"
+  kicker_letter_spacing_em: 0.12
+  caption_size_em: 0.82
+  caption_color: "@muted"
+  caption_style: normal
+  quote_size_em: 0.98
+  quote_style: normal
+  quote_color: "@ink"
+  quote_border_color: "@accent"
+  footnote_size_em: 0.78
+  footnote_color: "@muted"
+  drop_cap: false
+  drop_cap_lines: 3
+  ornament_text: "●"
+  ornament_color: "@accent"
+color:
+  ink: "#0f172a"
+  muted: "#475569"
+  accent: "#2563eb"
+  accent_soft: "#dbeafe"
+  paper: "#ffffff"
+  surface: "#f1f5f9"
+  rule: "#cbd5e1"
+  link: "#1d4ed8"
+  table_header_text: "@ink"
+  table_header_bg: "#e2e8f0"
+components:
+  chapter_break_before: true
+  chapter_rule: true
+  chapter_rule_style: line
+  heading_case: none
+  cover_style: typographic
+  cover_bg: "#0f172a"
+  cover_fg: "#f8fafc"
+  cover_accent: "#60a5fa"
+  figure_align: center
+  figure_max_height_pct: 65
+  chapter_kicker_label: Chapter
+  toc_title: Contents
+  notes_title: Notes

@@ -1,0 +1,86 @@
+id: classic-serif
+label: Classic Serif
+description: Traditional literary book design with EB Garamond, indented paragraphs, a three-line drop cap, burgundy accent and an asterism divider.
+direction: ltr
+languages: [en, fr, de, es, it]
+tags: [classic, literary, fiction, history, philosophy, traditional]
+best_for: Fiction, classics, history, philosophy and any book that should feel like a well-made hardcover.
+page:
+  width_mm: 139.7
+  height_mm: 215.9
+  margin_top_mm: 20
+  margin_bottom_mm: 24
+  margin_inner_mm: 19
+  margin_outer_mm: 16
+  columns: 1
+typography:
+  direction: ltr
+  language: en
+  body_font: "'EB Garamond', Garamond, 'Adobe Garamond Pro', Georgia, serif"
+  heading_font: "'EB Garamond', Garamond, Georgia, serif"
+  ui_font: "'Inter', 'Helvetica Neue', Arial, sans-serif"
+  mono_font: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace"
+  body_size_pt: 11.0
+  body_leading: 1.5
+  body_weight: 400
+  body_color: "@ink"
+  body_align: justify
+  paragraph_indent_em: 1.2
+  paragraph_spacing_em: 0
+  heading_color: "@ink"
+  heading_weight: 600
+  heading_scale:
+    h1: 2.0
+    h2: 1.45
+    h3: 1.18
+    h4: 1.0
+  heading_space_before_em: 1.4
+  heading_space_after_em: 0.5
+  heading_letter_spacing_em: 0.0
+  title_font: "'EB Garamond', Garamond, Georgia, serif"
+  title_size_pt: 30
+  title_weight: 600
+  title_color: "@ink"
+  subtitle_size_pt: 13
+  subtitle_color: "@muted"
+  kicker_size_pt: 8.5
+  kicker_color: "@accent"
+  kicker_letter_spacing_em: 0.18
+  caption_size_em: 0.82
+  caption_color: "@muted"
+  caption_style: italic
+  quote_size_em: 0.98
+  quote_style: italic
+  quote_color: "@muted"
+  quote_border_color: "@accent"
+  footnote_size_em: 0.78
+  footnote_color: "@muted"
+  drop_cap: true
+  drop_cap_lines: 3
+  ornament_text: "❋ ❋ ❋"
+  ornament_color: "@accent"
+color:
+  ink: "#1e1a16"
+  muted: "#6b6258"
+  accent: "#7a2e2e"
+  accent_soft: "#f2e6dd"
+  paper: "#fffdf8"
+  surface: "#f5efe4"
+  rule: "#cbbfa8"
+  link: "#7a2e2e"
+  table_header_text: "@ink"
+  table_header_bg: "#f1eadc"
+components:
+  chapter_break_before: true
+  chapter_rule: true
+  chapter_rule_style: ornament
+  heading_case: none
+  cover_style: typographic
+  cover_bg: "#1e1a16"
+  cover_fg: "#f4ecdc"
+  cover_accent: "#b8564f"
+  figure_align: center
+  figure_max_height_pct: 68
+  chapter_kicker_label: Chapter
+  toc_title: Contents
+  notes_title: Notes

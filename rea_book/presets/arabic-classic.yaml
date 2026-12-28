@@ -1,0 +1,86 @@
+id: arabic-classic
+label: Arabic Classic
+description: Right-to-left classical Arabic book design with Amiri Naskh, generous leading, brass-gold accent, ornament rule and cream paper.
+direction: rtl
+languages: [ar, fa, ur]
+tags: [arabic, rtl, classic, adab, heritage, literary]
+best_for: Arabic literature, heritage, religious and scholarly books; also suitable for Persian and Urdu with font fallbacks.
+page:
+  width_mm: 152.4
+  height_mm: 228.6
+  margin_top_mm: 22
+  margin_bottom_mm: 25
+  margin_inner_mm: 19
+  margin_outer_mm: 16
+  columns: 1
+typography:
+  direction: rtl
+  language: ar
+  body_font: "'Amiri', 'Noto Naskh Arabic', 'Scheherazade New', 'Traditional Arabic', serif"
+  heading_font: "'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif"
+  ui_font: "'Noto Kufi Arabic', 'Cairo', Tahoma, sans-serif"
+  mono_font: "'JetBrains Mono', 'Courier New', monospace"
+  body_size_pt: 12.0
+  body_leading: 1.78
+  body_weight: 400
+  body_color: "@ink"
+  body_align: justify
+  paragraph_indent_em: 0
+  paragraph_spacing_em: 0.45
+  heading_color: "@ink"
+  heading_weight: 700
+  heading_scale:
+    h1: 1.95
+    h2: 1.45
+    h3: 1.18
+    h4: 1.0
+  heading_space_before_em: 1.4
+  heading_space_after_em: 0.55
+  heading_letter_spacing_em: 0.0
+  title_font: "'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', serif"
+  title_size_pt: 34
+  title_weight: 700
+  title_color: "@ink"
+  subtitle_size_pt: 14
+  subtitle_color: "@muted"
+  kicker_size_pt: 10
+  kicker_color: "@accent"
+  kicker_letter_spacing_em: 0.0
+  caption_size_em: 0.82
+  caption_color: "@muted"
+  caption_style: normal
+  quote_size_em: 1.0
+  quote_style: normal
+  quote_color: "@muted"
+  quote_border_color: "@accent"
+  footnote_size_em: 0.78
+  footnote_color: "@muted"
+  drop_cap: false
+  drop_cap_lines: 3
+  ornament_text: "✦ ❖ ✦"
+  ornament_color: "@accent"
+color:
+  ink: "#1a1814"
+  muted: "#6f6553"
+  accent: "#8c6d3f"
+  accent_soft: "#f1e7d0"
+  paper: "#fffdf6"
+  surface: "#f7f1e3"
+  rule: "#d8c9aa"
+  link: "#7a5a2e"
+  table_header_text: "@ink"
+  table_header_bg: "#f0e7d2"
+components:
+  chapter_break_before: true
+  chapter_rule: true
+  chapter_rule_style: ornament
+  heading_case: none
+  cover_style: typographic
+  cover_bg: "#1a1814"
+  cover_fg: "#f6ecd6"
+  cover_accent: "#c2a061"
+  figure_align: center
+  figure_max_height_pct: 70
+  chapter_kicker_label: الفصل
+  toc_title: المحتويات
+  notes_title: ملاحظات

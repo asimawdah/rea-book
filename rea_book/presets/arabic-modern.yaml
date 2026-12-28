@@ -1,0 +1,86 @@
+id: arabic-modern
+label: Arabic Modern
+description: Contemporary Arabic layout pairing Noto Naskh body text with Kufi headings, clean teal accent and airy spacing.
+direction: rtl
+languages: [ar]
+tags: [arabic, rtl, modern, nonfiction, clean]
+best_for: Modern Arabic nonfiction, business, self-development and translated books that should feel fresh and readable.
+page:
+  width_mm: 146.0
+  height_mm: 216.0
+  margin_top_mm: 20
+  margin_bottom_mm: 22
+  margin_inner_mm: 18
+  margin_outer_mm: 16
+  columns: 1
+typography:
+  direction: rtl
+  language: ar
+  body_font: "'Noto Naskh Arabic', 'Cairo', 'Amiri', 'Segoe UI', Tahoma, serif"
+  heading_font: "'Noto Kufi Arabic', 'Cairo', 'Tajawal', Tahoma, sans-serif"
+  ui_font: "'Noto Kufi Arabic', 'Cairo', Tahoma, sans-serif"
+  mono_font: "'JetBrains Mono', 'Courier New', monospace"
+  body_size_pt: 11.5
+  body_leading: 1.72
+  body_weight: 400
+  body_color: "@ink"
+  body_align: justify
+  paragraph_indent_em: 0
+  paragraph_spacing_em: 0.5
+  heading_color: "@ink"
+  heading_weight: 700
+  heading_scale:
+    h1: 1.75
+    h2: 1.38
+    h3: 1.14
+    h4: 1.0
+  heading_space_before_em: 1.4
+  heading_space_after_em: 0.5
+  heading_letter_spacing_em: 0.0
+  title_font: "'Noto Kufi Arabic', 'Cairo', Tahoma, sans-serif"
+  title_size_pt: 28
+  title_weight: 700
+  title_color: "@ink"
+  subtitle_size_pt: 13
+  subtitle_color: "@muted"
+  kicker_size_pt: 10
+  kicker_color: "@accent"
+  kicker_letter_spacing_em: 0.0
+  caption_size_em: 0.82
+  caption_color: "@muted"
+  caption_style: normal
+  quote_size_em: 1.0
+  quote_style: normal
+  quote_color: "@muted"
+  quote_border_color: "@accent"
+  footnote_size_em: 0.78
+  footnote_color: "@muted"
+  drop_cap: false
+  drop_cap_lines: 3
+  ornament_text: "◆"
+  ornament_color: "@accent"
+color:
+  ink: "#14211f"
+  muted: "#5b6b68"
+  accent: "#0f766e"
+  accent_soft: "#dff3ef"
+  paper: "#ffffff"
+  surface: "#f3f8f6"
+  rule: "#cfe0dc"
+  link: "#0f766e"
+  table_header_text: "@ink"
+  table_header_bg: "#e8f2ef"
+components:
+  chapter_break_before: true
+  chapter_rule: true
+  chapter_rule_style: line
+  heading_case: none
+  cover_style: typographic
+  cover_bg: "#14211f"
+  cover_fg: "#f2fbf8"
+  cover_accent: "#2dd4bf"
+  figure_align: center
+  figure_max_height_pct: 70
+  chapter_kicker_label: الفصل
+  toc_title: المحتويات
+  notes_title: ملاحظات

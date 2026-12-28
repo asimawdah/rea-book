@@ -1,0 +1,86 @@
+id: modern-editorial
+label: Modern Editorial
+description: Contemporary trade nonfiction look with a serif text face, crisp sans headings, warm clay accent and generous margins.
+direction: ltr
+languages: [en]
+tags: [nonfiction, business, memoir, editorial, modern]
+best_for: Business books, essays, memoirs and general nonfiction that should feel current and confident.
+page:
+  width_mm: 152.4
+  height_mm: 228.6
+  margin_top_mm: 19
+  margin_bottom_mm: 21
+  margin_inner_mm: 18
+  margin_outer_mm: 16
+  columns: 1
+typography:
+  direction: ltr
+  language: en
+  body_font: "'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', serif"
+  heading_font: "'Inter', 'Helvetica Neue', Arial, sans-serif"
+  ui_font: "'Inter', 'Helvetica Neue', Arial, sans-serif"
+  mono_font: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace"
+  body_size_pt: 10.5
+  body_leading: 1.55
+  body_weight: 400
+  body_color: "@ink"
+  body_align: justify
+  paragraph_indent_em: 0
+  paragraph_spacing_em: 0.55
+  heading_color: "@ink"
+  heading_weight: 700
+  heading_scale:
+    h1: 2.1
+    h2: 1.5
+    h3: 1.2
+    h4: 1.02
+  heading_space_before_em: 1.5
+  heading_space_after_em: 0.55
+  heading_letter_spacing_em: 0.0
+  title_font: "'Inter', 'Helvetica Neue', Arial, sans-serif"
+  title_size_pt: 30
+  title_weight: 800
+  title_color: "@ink"
+  subtitle_size_pt: 13
+  subtitle_color: "@muted"
+  kicker_size_pt: 8.5
+  kicker_color: "@accent"
+  kicker_letter_spacing_em: 0.14
+  caption_size_em: 0.82
+  caption_color: "@muted"
+  caption_style: normal
+  quote_size_em: 1.0
+  quote_style: italic
+  quote_color: "@muted"
+  quote_border_color: "@accent"
+  footnote_size_em: 0.78
+  footnote_color: "@muted"
+  drop_cap: false
+  drop_cap_lines: 3
+  ornament_text: "❖"
+  ornament_color: "@accent"
+color:
+  ink: "#1d232b"
+  muted: "#5d6875"
+  accent: "#b4532a"
+  accent_soft: "#f6e9e1"
+  paper: "#fffdf9"
+  surface: "#f6f2ea"
+  rule: "#d9d2c7"
+  link: "#8a4b2a"
+  table_header_text: "@ink"
+  table_header_bg: "#f0ebe2"
+components:
+  chapter_break_before: true
+  chapter_rule: true
+  chapter_rule_style: line
+  heading_case: none
+  cover_style: typographic
+  cover_bg: "@ink"
+  cover_fg: "@paper"
+  cover_accent: "@accent"
+  figure_align: center
+  figure_max_height_pct: 70
+  chapter_kicker_label: Chapter
+  toc_title: Contents
+  notes_title: Notes
