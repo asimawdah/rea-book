@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "rea-book": {
+      "command": "__REA_BOOK_VENV__/bin/rea-book",
+      "args": ["mcp"],
+      "env": {}
+    }
+  }
+}

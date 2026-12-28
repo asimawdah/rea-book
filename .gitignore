@@ -9,3 +9,7 @@ out/
 .DS_Store
 .env
 *.bak-rea-book-*
+
+# Local agent symlinks from scripts/install.sh --agent (canonical sources live under agents/)
+.cursor/
+.claude/

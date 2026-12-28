@@ -1,0 +1,119 @@
+{
+  "skill_id": "rea-book",
+  "slash_command": "rea-book",
+  "npx_skills_repo": "asimawdah/rea-book",
+  "agents": [
+    {
+      "id": "cursor",
+      "label": "Cursor",
+      "description": "Cursor IDE — project skill, /rea-book command, MCP",
+      "npx_agent": "cursor",
+      "scopes": {
+        "project": {
+          "skill_dir": ".cursor/skills/rea-book",
+          "command_file": ".cursor/commands/rea-book.md",
+          "mcp": { "file": ".cursor/mcp.json", "format": "cursor" }
+        },
+        "global": {
+          "skill_dir": "~/.cursor/skills/rea-book",
+          "command_file": null,
+          "mcp": { "file": "~/.cursor/mcp.json", "format": "cursor" }
+        }
+      }
+    },
+    {
+      "id": "claude-code",
+      "label": "Claude Code",
+      "description": "Claude Code CLI — skill, slash command",
+      "npx_agent": "claude-code",
+      "scopes": {
+        "project": {
+          "skill_dir": ".claude/skills/rea-book",
+          "command_file": ".claude/commands/rea-book.md",
+          "mcp": null
+        },
+        "global": {
+          "skill_dir": "~/.claude/skills/rea-book",
+          "command_file": "~/.claude/commands/rea-book.md",
+          "mcp": null
+        }
+      }
+    },
+    {
+      "id": "github-copilot",
+      "label": "GitHub Copilot",
+      "description": "VS Code / Copilot skills + MCP",
+      "npx_agent": "github-copilot",
+      "scopes": {
+        "project": {
+          "skill_dir": ".github/skills/rea-book",
+          "command_file": null,
+          "mcp": { "file": ".vscode/mcp.json", "format": "vscode" }
+        },
+        "global": {
+          "skill_dir": "~/.copilot/skills/rea-book",
+          "command_file": null,
+          "mcp": null
+        }
+      }
+    },
+    {
+      "id": "windsurf",
+      "label": "Windsurf",
+      "description": "Windsurf skills + MCP",
+      "npx_agent": "windsurf",
+      "scopes": {
+        "project": {
+          "skill_dir": ".windsurf/skills/rea-book",
+          "command_file": null,
+          "mcp": { "file": ".windsurf/mcp.json", "format": "cursor" }
+        },
+        "global": {
+          "skill_dir": "~/.codeium/windsurf/skills/rea-book",
+          "command_file": null,
+          "mcp": { "file": "~/.codeium/windsurf/mcp_config.json", "format": "cursor" }
+        }
+      }
+    },
+    {
+      "id": "codex",
+      "label": "OpenAI Codex CLI",
+      "description": "Codex agent skills",
+      "npx_agent": "codex",
+      "scopes": {
+        "project": { "skill_dir": ".codex/skills/rea-book", "command_file": null, "mcp": null },
+        "global": { "skill_dir": "~/.codex/skills/rea-book", "command_file": null, "mcp": null }
+      }
+    },
+    {
+      "id": "gemini-cli",
+      "label": "Gemini CLI",
+      "description": "Gemini CLI skills",
+      "npx_agent": "gemini-cli",
+      "scopes": {
+        "project": { "skill_dir": ".gemini/skills/rea-book", "command_file": null, "mcp": null },
+        "global": { "skill_dir": "~/.gemini/skills/rea-book", "command_file": null, "mcp": null }
+      }
+    },
+    {
+      "id": "cline",
+      "label": "Cline",
+      "description": "Cline VS Code extension",
+      "npx_agent": "cline",
+      "scopes": {
+        "project": { "skill_dir": ".cline/skills/rea-book", "command_file": null, "mcp": null },
+        "global": { "skill_dir": "~/.cline/skills/rea-book", "command_file": null, "mcp": null }
+      }
+    },
+    {
+      "id": "opencode",
+      "label": "OpenCode",
+      "description": "OpenCode agent skills",
+      "npx_agent": "opencode",
+      "scopes": {
+        "project": { "skill_dir": ".opencode/skills/rea-book", "command_file": null, "mcp": null },
+        "global": { "skill_dir": "~/.opencode/skills/rea-book", "command_file": null, "mcp": null }
+      }
+    }
+  ]
+}

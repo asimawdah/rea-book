@@ -33,7 +33,23 @@ The first milestone is a **Python CLI + MCP server** that implements the full wo
 | `rea-book` CLI | `analyze`, `outline`, `review`, `redesign`, `rights`, `study`, `export`, `audit`, `doctor`, `mcp` |
 | MCP (`rea-book mcp`) | Same pipeline as tools for agents (stdio) |
 
-### Quick start
+### Installation
+
+Full guide (English + Arabic): [`docs/INSTALL.md`](docs/INSTALL.md)
+
+| Method | Command |
+| --- | --- |
+| **Interactive agents** | `./scripts/install.sh` (pick agents like `npx skills`) |
+| **Direct URL (Unix)** | `curl -fsSL .../bootstrap.sh \| bash -s -- --bin-link` |
+| **Direct URL (Windows)** | `irm .../bootstrap.ps1 \| iex` |
+| **GitHub clone** | `git clone https://github.com/asimawdah/rea-book.git && cd rea-book && ./scripts/install.sh` |
+| **pip from GitHub** (CLI only) | `./scripts/install.sh --pip-git --bin-link` |
+
+See [`agents/README.md`](agents/README.md) for MCP and `/rea-book` slash command setup.
+
+**Claude Code:** `/rea-book make a new book based on /path/to/book.pdf`
+
+### Quick start (manual)
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
