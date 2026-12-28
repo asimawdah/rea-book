@@ -11,7 +11,7 @@ allowed-tools: ["Bash", "Read", "Write", "Grep", "Glob"]
 The user message after `/rea-book` is the task (any language). Examples:
 
 - `/rea-book make a new book based on /path/to/book.pdf`
-- `/rea-book حوّل هذا الكتاب إلى نسخة منسقة: ./books/sample.epub`
+- `/rea-book turn ./books/sample.epub into a styled edition`
 
 ## Before you start
 

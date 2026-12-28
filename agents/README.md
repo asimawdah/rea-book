@@ -4,7 +4,7 @@ This folder wires REA Book into **Cursor**, **Claude Code**, and any MCP-capable
 
 ## Install
 
-See **[docs/INSTALL.md](../docs/INSTALL.md)** for all methods. Shortcuts:
+See **[README — Installation](../README.md#installation)** for all methods. Shortcuts:
 
 **Direct URL (clone + agents):**
 

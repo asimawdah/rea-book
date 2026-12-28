@@ -1,32 +1,66 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "rea-book"
 version = "0.1.0"
-description = "Reverse-engineer books into editable, redesigned editions: structure, typography, assets, rights-aware export, CLI and MCP server for agents."
+description = "Reverse-engineer books into editable editions: structure, typography, rights-aware export, CLI and MCP for agents."
 readme = "README.md"
 requires-python = ">=3.10"
+authors = [{ name = "Asim Awdah", email = "asimawdah.developer@gmail.com" }]
+keywords = [
+  "books",
+  "publishing",
+  "pdf",
+  "epub",
+  "docx",
+  "markdown",
+  "mcp",
+  "cli",
+  "typography",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Education",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Graphics :: Presentation",
+  "Topic :: Text Processing :: Markup",
+]
 dependencies = [
-  "pymupdf>=1.24",
-  "python-docx>=1.1",
   "beautifulsoup4>=4.12",
   "lxml>=4.9",
-  "Pillow>=10.0",
-  "PyYAML>=6.0",
   "markdown-it-py>=3.0",
   "mcp>=1.20",
+  "Pillow>=10.0",
+  "pymupdf>=1.24",
+  "python-docx>=1.1",
+  "PyYAML>=6.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 ocr = ["rapidocr>=3.4"]
+all = ["pytest>=8.0", "rapidocr>=3.4"]
 
 [project.scripts]
 rea-book = "rea_book.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/asimawdah/rea-book"
+Repository = "https://github.com/asimawdah/rea-book"
+Documentation = "https://github.com/asimawdah/rea-book#installation"
+Issues = "https://github.com/asimawdah/rea-book/issues"
+
 [tool.setuptools.packages.find]
+where = ["."]
 include = ["rea_book*"]
 
 [tool.setuptools.package-data]

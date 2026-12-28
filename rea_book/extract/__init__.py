@@ -66,7 +66,7 @@ def clean_text(text: str | None, *, collapse: bool = True, arabic_normalize: boo
 def normalize_runs(runs: list[dict[str, Any]] | None, *, collapse: bool = True) -> list[dict[str, Any]]:
     """Clean run text while preserving meaningful whitespace at run boundaries.
 
-    Formatting runs are split by markup (e.g. ``هذا <b>نص</b> عربي``); collapsing
+    Formatting runs are split by markup (e.g. ``this <b>bold</b> text``); collapsing
     whitespace per run with ``strip()`` would glue words together, so internal
     runs keep their boundary spaces and doubles are removed across boundaries.
     """
